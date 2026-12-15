@@ -216,7 +216,8 @@ def predict(net, data, indices, scaler, device, bands, batch_size, occlusion=Non
                                             for name, values in conditions.items()}
 
 
-def train_net(name, data, labels, subjects, train, valid, test, config, seed, device, occlusion):
+def train_net(name, data, labels, subjects, train, valid, test, config, seed, device, occlusion,
+              training_batch=None):
     started = time.perf_counter()
     bands = MODELS[name]
     scaler = fit_scaler(data, train, bands)
@@ -237,8 +238,11 @@ def train_net(name, data, labels, subjects, train, valid, test, config, seed, de
             loss_sum = 0.
             for start in range(0, len(shuffled), config["batch_size"]):
                 batch = shuffled[start:start + config["batch_size"]]
-                inputs = batch_inputs(data, batch, scaler, device, bands)
-                target = torch.from_numpy(labels[batch]).to(device)
+                if training_batch is None:
+                    inputs = batch_inputs(data, batch, scaler, device, bands)
+                    target = torch.from_numpy(labels[batch]).to(device)
+                else:
+                    inputs, target = training_batch(data, batch, labels, scaler, device, bands, rng)
                 optimizer.zero_grad(set_to_none=True)
                 loss = criterion(net(inputs), target)
                 loss.backward()

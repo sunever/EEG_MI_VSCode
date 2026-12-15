@@ -2,6 +2,29 @@
 
 用 PhysioNet EEGMMIDB 研究一个问题：在目标被试零校准条件下，显式融合 μ 和 β 子频段能否提高左右手运动想象识别。工程覆盖数据核验与预处理、五折跨被试训练、模型和消融实验、被试配对统计、频带功率与头皮地形图。
 
+## 通道镜像实验
+
+以 `wide_matched` 为基线，在同一批 106 名被试、4,767 个试次上做五折跨被试测试。训练时以 50% 的概率交换左右对应的电极及左右手标签。预测时将原记录的右手概率与镜像记录的左手概率取平均。只做预测投票就能直接复用已有模型。
+
+| 实验条件 | 被试均值 BA | Macro-F1 | Accuracy |
+|---|---:|---:|---:|
+| 加宽宽频 EEGNet | 70.04% | 68.08% | 69.98% |
+| 只做训练镜像增强 | 70.31% | 68.33% | 70.16% |
+| 只做预测镜像投票 | 72.30% | 70.89% | 72.12% |
+| 训练增强＋预测投票 | 73.18% | 71.75% | 73.08% |
+
+按下文配置 Python 环境后，在项目根目录运行以下命令。脚本使用 CPU 和 `reference_results/full/` 中的划分与基线模型。
+
+```bash
+python download_data.py
+python run.py --profile full --prepare-only
+python run_channel_reflection.py
+```
+
+结果写入 `outputs/channel_reflection/`。`summary.csv` 中的 `delta` 是相对基线的 BA 差值，`ci_low` 和 `ci_high` 是按被试配对重抽样 10,000 次得到的 95% 区间上下界。三列乘以 100 后的单位为百分点。
+
+[一页方法与效果](reference_results/channel_reflection/方法与效果.pdf) · [参考结果](reference_results/channel_reflection/summary.csv) · [Wang 等人的通道镜像增强论文](https://doi.org/10.1016/j.neunet.2024.106351)
+
 ## 1. 下载与打开工程
 
 1. 将 `EEG_MI_VSCode_Full.zip` 解压到一个新目录，例如 `D:\course`。完整版附带正式实验使用的全部 327 个 EDF。若只想快速验证，可以下载并解压 `EEG_MI_VSCode_Quick.zip`。快速版附带 S001–S008 的 24 个 EDF 和相同的实验代码，可执行 `download_data.py` 补齐数据。
