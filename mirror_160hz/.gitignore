@@ -1,0 +1,7 @@
+upstream/
+cache/
+outputs/
+*.pt
+*.npz
+*.npy
+*.zip
