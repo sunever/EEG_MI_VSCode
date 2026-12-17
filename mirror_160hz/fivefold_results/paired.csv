@@ -1,0 +1,8 @@
+reference,method,delta_pp,lo,hi,win,tie,loss
+p_right,fusion_side,1.111249,0.012194,2.161013,62,6,38
+p_right,direct,1.373844,0.589038,2.170077,66,5,35
+direct,mirror,0.984794,0.538472,1.444020,68,9,29
+p_right,mirror,2.358639,1.569560,3.136747,79,3,24
+mirror,mirror_side,0.387696,-0.920117,1.620600,56,6,44
+fusion_side,mirror_side,1.635085,0.962678,2.321495,71,4,31
+p_right,mirror_side,2.746334,1.426358,4.010826,76,1,29
